@@ -26,276 +26,709 @@ const CV_PDF = "/Minhajul_Yusri_Khairi-CV.pdf";
 /* -------------------------------------------------------------------------- */
 
 const PROJECTS: Project[] = [
+  /* ═══════════════ A · BUSINESS & BANKING ANALYTICS ═══════════════ */
   {
     id: "churn",
-    category: "banking",
-    categoryLabel: "Banking Analytics",
+    group: "business",
+    categoryLabel: "Customer Analytics",
     date: "Nov 2026",
     role: "Personal Project",
     title: "Which Bank Customers Are Worth Keeping?",
     short:
-      "Helps a bank decide who should get a retention offer, so the budget goes to customers who actually bring in profit.",
-    problem:
-      "Banks usually send retention offers to anyone who looks likely to leave. Many of those customers have little or no money in their account, so the offer costs more than it saves.",
-    approach:
-      "I built a model that predicts which customers are likely to leave. Then, instead of ranking them only by that chance, I ranked them by how much profit the bank would keep if it saved them.",
-    result:
-      "In a simulation, this approach earned 47.5% more profit (€280.9K vs €190.4K with the usual method) and came out ahead in all 20 cost scenarios I tested.",
-    note: "Built on a public Kaggle dataset. Profit numbers come from a simulation, not a real bank campaign.",
+      "Helps a bank decide who should get a retention offer, so a limited budget goes to the customers who actually bring in profit.",
+    dataLabel: "Simulated",
     badges: [
-      { text: "+47.5% profit", tone: "emerald" },
-      { text: "20/20 wins", tone: "neutral" },
+      {
+        text: "+47.5% profit",
+        tone: "emerald",
+        title: "Simulated net profit vs. the usual rule of contacting everyone with churn risk above 0.50",
+      },
+      {
+        text: "Won 20/20 scenarios",
+        tone: "neutral",
+        title: "Still ahead after changing offer cost and success rate in 20 combinations",
+      },
     ],
-    metrics: [
-      { value: "+47.5%", label: "More profit (simulated)", tone: "emerald" },
-      { value: "€280.9K", label: "Profit vs €190.4K before", tone: "neutral" },
-      { value: "20 / 20", label: "Cost scenarios won", tone: "cobalt" },
-    ],
-    chart: {
-      title: "Simulated profit",
-      caption: "Higher is better",
-      bars: [
-        { label: "Usual method", value: 190.4, display: "€190.4K" },
-        { label: "My approach", value: 280.9, display: "€280.9K", highlight: true },
+    overview: {
+      problem:
+        "A bank has a limited budget for retention offers such as cashback. The usual rule sends an offer to every customer whose churn probability is above 0.50. That spends money on customers who bring in little revenue, including accounts with a zero balance. The real question is not \"who will leave?\" but \"who is worth keeping?\"",
+      approach: [
+        "Data: 10,000 bank customers with balance, products, activity, and whether they left. Cleaned and split 80/20 so the final test used customers the model had never seen.",
+        "Explored customer segments around three business questions: does balance matter, does the number of products matter, and how do age and activity work together?",
+        "Built a churn model (LightGBM) and checked that its probabilities are trustworthy, because they are multiplied by money in the next step.",
+        "Gave each customer a value score: Expected Net Value (ENV) = churn probability × offer success rate × yearly revenue − offer cost. Then ranked customers by ENV instead of churn risk.",
+      ],
+      findings: [
+        "Ranking by value earned €280,918, which is 47.5% more than the usual 0.50 rule (€190,403). The usual rule spent 23% of its offers (59 of 254) on zero-balance accounts; value ranking spent none.",
+        "On the same €15,000 budget, value ranking reached fewer churners (86 vs 94) but earned 37.3% more. Saving the right customers matters more than saving the most customers.",
+        "Two customers can look identical to a churn model and still deserve opposite decisions: both had a 96% churn risk, but one held €163,146 and the other €0.",
+      ],
+      findingCharts: [
+        {
+          kind: "line",
+          title: "Cumulative profit: rank by value vs. rank by risk",
+          caption: "2,000 test customers · simulated",
+          xLabel: "Customers who receive an offer (best-ranked first)",
+          yLabel: "Net profit in thousand euros",
+          yPrefix: "€",
+          ySuffix: "K",
+          series: [
+            { key: "a", name: "Ranked by value (ENV)", color: "#059669" },
+            { key: "b", name: "Ranked by churn risk", color: "#94A3B8" },
+          ],
+          markers: [
+            { x: 100, label: "€15K budget (100)" },
+            { x: 254, label: "Risk > 0.50 (254)" },
+            { x: 768, label: "ENV > 0 (768)" },
+          ],
+          points: [
+              { x: 0, a: 0, b: 0 },
+              { x: 25, a: 40.0, b: 28.4 },
+              { x: 50, a: 70.9, b: 53.4 },
+              { x: 75, a: 100.5, b: 73.5 },
+              { x: 100, a: 129.9, b: 94.6 },
+              { x: 125, a: 153.7, b: 110.7 },
+              { x: 150, a: 174.2, b: 126.0 },
+              { x: 175, a: 196.8, b: 148.0 },
+              { x: 200, a: 209.1, b: 166.4 },
+              { x: 225, a: 222.2, b: 176.5 },
+              { x: 250, a: 232.8, b: 189.6 },
+              { x: 254, a: 232.9, b: 190.4 },
+              { x: 275, a: 241.4, b: 199.5 },
+              { x: 300, a: 247.5, b: 209.2 },
+              { x: 325, a: 256.5, b: 211.5 },
+              { x: 350, a: 262.8, b: 213.5 },
+              { x: 375, a: 267.3, b: 221.6 },
+              { x: 400, a: 268.2, b: 223.6 },
+              { x: 425, a: 271.9, b: 228.2 },
+              { x: 450, a: 277.7, b: 238.7 },
+              { x: 475, a: 281.0, b: 243.6 },
+              { x: 500, a: 283.9, b: 239.9 },
+              { x: 525, a: 285.3, b: 246.5 },
+              { x: 550, a: 287.8, b: 249.1 },
+              { x: 575, a: 290.0, b: 252.0 },
+              { x: 600, a: 290.7, b: 260.1 },
+              { x: 625, a: 293.9, b: 259.0 },
+              { x: 650, a: 294.2, b: 258.5 },
+              { x: 675, a: 290.4, b: 259.8 },
+              { x: 700, a: 288.2, b: 260.6 },
+              { x: 725, a: 285.8, b: 258.4 },
+              { x: 750, a: 283.6, b: 258.2 },
+              { x: 768, a: 280.9, b: 257.1 },
+              { x: 775, a: 283.1, b: 256.0 },
+              { x: 800, a: 282.0, b: 255.1 },
+              { x: 825, a: 281.4, b: 256.8 },
+              { x: 850, a: 282.4, b: 260.3 },
+              { x: 875, a: 280.7, b: 260.5 },
+              { x: 900, a: 279.3, b: 260.7 },
+              { x: 925, a: 276.8, b: 258.7 },
+              { x: 950, a: 275.5, b: 257.4 },
+              { x: 975, a: 271.8, b: 253.7 },
+              { x: 1000, a: 272.5, b: 256.0 },
+              { x: 1025, a: 271.3, b: 253.8 },
+              { x: 1050, a: 276.4, b: 250.1 },
+              { x: 1075, a: 274.8, b: 249.0 },
+              { x: 1100, a: 274.1, b: 247.0 },
+              { x: 1125, a: 271.3, b: 246.8 },
+              { x: 1150, a: 267.5, b: 246.5 },
+              { x: 1175, a: 265.8, b: 244.0 },
+              { x: 1200, a: 263.7, b: 241.1 },
+              { x: 1225, a: 260.0, b: 241.1 },
+              { x: 1250, a: 257.2, b: 237.4 },
+              { x: 1275, a: 253.6, b: 235.2 },
+              { x: 1300, a: 250.2, b: 231.4 },
+              { x: 1325, a: 246.7, b: 229.0 },
+              { x: 1350, a: 243.2, b: 226.7 },
+              { x: 1375, a: 239.6, b: 222.9 },
+              { x: 1400, a: 235.9, b: 219.2 },
+              { x: 1425, a: 232.3, b: 218.6 },
+              { x: 1450, a: 228.6, b: 218.3 },
+              { x: 1475, a: 224.9, b: 218.3 },
+              { x: 1500, a: 221.2, b: 214.6 },
+              { x: 1525, a: 217.5, b: 212.2 },
+              { x: 1550, a: 213.7, b: 208.5 },
+              { x: 1575, a: 210.0, b: 207.3 },
+              { x: 1600, a: 206.3, b: 203.5 },
+              { x: 1625, a: 202.5, b: 199.8 },
+              { x: 1650, a: 198.8, b: 197.0 },
+              { x: 1675, a: 195.0, b: 195.0 },
+              { x: 1700, a: 191.3, b: 191.2 },
+              { x: 1725, a: 187.5, b: 187.5 },
+              { x: 1750, a: 183.8, b: 183.8 },
+              { x: 1775, a: 180.0, b: 180.0 },
+              { x: 1800, a: 176.3, b: 176.3 },
+              { x: 1825, a: 172.5, b: 172.5 },
+              { x: 1850, a: 168.8, b: 168.8 },
+              { x: 1875, a: 165.0, b: 165.0 },
+              { x: 1900, a: 161.3, b: 161.3 },
+              { x: 1925, a: 157.5, b: 157.5 },
+              { x: 1950, a: 153.8, b: 153.8 },
+              { x: 1975, a: 150.0, b: 150.0 },
+              { x: 2000, a: 146.3, b: 146.3 }
+          ],
+        },
+      ],
+      results: [
+        {
+          value: "+47.5%",
+          label: "More net profit than the usual rule",
+          detail:
+            "Baseline: offers to everyone with churn risk above 0.50 (€190.4K). Value rule: €280.9K. Simulated on 2,000 test customers.",
+          tone: "emerald",
+        },
+        {
+          value: "+37.3%",
+          label: "More profit on the same €15,000 budget",
+          detail:
+            "Both strategies contact 100 customers. Top 100 by value earned €129.9K vs €94.6K for the top 100 by churn risk.",
+          tone: "cobalt",
+        },
+        {
+          value: "20 / 20",
+          label: "Assumption scenarios won",
+          detail:
+            "Offer success rate (10–50%) and cost (€50–500) were changed in 20 combinations. The value rule earned more in every one and never lost money; the usual rule lost money in 3.",
+          tone: "neutral",
+        },
+      ],
+      resultCharts: [
+        {
+          kind: "table",
+          title: "Strategy comparison",
+          caption: "Simulated on 2,000 test customers",
+          columns: ["Strategy", "Contacted", "Zero-balance", "Churners reached", "Offer cost", "Net profit"],
+          rows: [
+            { cells: ["Usual rule: risk > 0.50", "254", "59", "202", "€38,100", "€190,403"] },
+            { cells: ["Value rule: ENV > 0", "768", "0", "263", "€115,200", "€280,918"], highlight: true },
+            { cells: ["Top 100 by risk", "100", "22", "94", "€15,000", "€94,556"] },
+            { cells: ["Top 100 by value", "100", "0", "86", "€15,000", "€129,858"], highlight: true },
+          ],
+        },
+      ],
+      impact: [
+        "Replace the 0.50 churn threshold with a value rule: send an offer only when its expected value is positive (ENV > 0).",
+        "When the budget is fixed, rank customers by expected value and stop when the money runs out. With €15,000, that means the top 100 on the priority list.",
+        "Prioritize inactive customers aged 45–60 who still hold a balance, and run a re-activation program for inactive customers over 45.",
+        "For customers with 3 or more products (82% churn), review whether the products fit their needs before offering cashback.",
       ],
     },
-    tools: ["Python", "LightGBM", "SHAP", "Google Colab"],
+    technical: {
+      dataset:
+        "Bank Customer Churn Modelling (public Kaggle dataset): 10,000 customers in France, Germany, and Spain, 14 columns. Churn rate 20.4%; 36.2% of accounts have a zero balance; no missing values or duplicate IDs.",
+      target:
+        "Exited = 1 if the customer left the bank. Only 20.4% churned, so the classes are imbalanced and PR-AUC is the main metric.",
+      features: [
+        "10 original columns: credit score, country, gender, age, tenure, balance, number of products, credit card, active member, and estimated salary.",
+        "4 engineered features: Balance_to_Salary (share of wallet), Is_Zero_Balance, Tenure_to_Age (relationship depth), and Active_Engagement_Score (products × active).",
+        "Active_Engagement_Score gave a strong signal; Balance_to_Salary added little because salary in this dataset is spread uniformly at random.",
+      ],
+      modelSelection: [
+        "Compared Logistic Regression, Random Forest, and LightGBM with 5-fold stratified cross-validation on the training set only.",
+        "LightGBM, tuned with RandomizedSearchCV (40 combinations), led with PR-AUC 0.704 vs 0.685 (Random Forest) and 0.477 (Logistic Regression).",
+        "The big jump from linear to tree models confirmed the non-linear patterns seen in EDA, such as the sharp risk jump at 3+ products.",
+        "class_weight='balanced' did not improve ranking but broke calibration (Brier 0.196, worse than no model at all), so it was not used.",
+      ],
+      validation: [
+        "EDA, encoding, tuning, and model choice used only the training set. The test set was used once, at the end.",
+        "Test: PR-AUC 0.725, ROC-AUC 0.871, Brier 0.098, vs a no-model baseline of 0.204, 0.500, and 0.162.",
+        "Isotonic and sigmoid calibration were tested with nested CV and did not improve the Brier score (0.1014 → 0.1017 and 0.1026), so the raw model was kept.",
+        "Average predicted churn 0.2041 vs actual 0.2035. Expected profit (€295,034) was within 4.8% of the simulated result (€280,918).",
+      ],
+      errorHandling: [
+        "Wrong predictions are priced in: every offer to a customer who would have stayed costs €150, so ENV only targets customers whose expected saved revenue outweighs that risk.",
+        "Under pessimistic assumptions the usual rule lost up to €69,874, while the value rule never lost money, because its target list shrinks automatically as offers get less effective.",
+        "The real profit curve peaks at 627 customers, not at the ENV > 0 cutoff of 768. The cutoff was not tuned on the test set, to avoid leaking test results into the decision.",
+      ],
+      assumptions: [
+        "Yearly revenue per customer = balance × 3% interest margin + €50 if the customer has a credit card.",
+        "Each offer costs €150 and keeps 40% of the churners who receive it.",
+        "Decisions use predicted probabilities; results are scored against what actually happened in the test set.",
+      ],
+      limitations: [
+        "Revenue only counts interest margin and a credit card fee. Real low-balance accounts can still earn fee income (payroll, transfers, QRIS) that this dataset does not include.",
+        "The 40% success rate is assumed and the same for everyone. A real campaign needs an A/B test or an uplift model.",
+        "The dataset is public and partly artificial, so this proves the method, not real bank numbers.",
+        "Looks one year ahead only; customer lifetime value is not included.",
+      ],
+    },
+    tools: ["Python", "pandas", "LightGBM", "scikit-learn", "SHAP", "Google Colab"],
     skills: ["Python", "Machine Learning", "Data Cleaning & EDA", "Google Colab", "GitHub"],
     image: "/projects/churn.png",
     link: "https://github.com/MinhajulKhairi/bank-churn-casa-retention",
     linkLabel: "View on GitHub",
   },
+
   {
     id: "sv-decline",
-    category: "banking",
+    group: "business",
     categoryLabel: "Credit Card Analytics",
     date: "Nov 2026",
     role: "Personal Project",
     title: "Why Did Credit Card Spending Drop?",
     short:
-      "Finds the real reason behind a sudden drop in card spending and flags the merchants most likely to drop next.",
-    problem:
-      "Credit card spending fell 0.8% in late 2019 after growing 1.1% earlier that year, and there was no obvious business reason for it.",
-    approach:
-      "I broke the drop down by merchant type to see which ones pulled the total down, checked which changes were real and not just random noise, and built a model that warns early about merchants at risk.",
-    result:
-      "Airlines (−13.9%) turned out to be the main cause. The 10% of merchants the model marked as riskiest were 4.6× more likely to see a spending drop.",
-    note: "Built on a synthetic (simulated) credit card dataset from IBM TabFormer. The model predicts risk; it does not prove cause.",
+      "Finds which merchants caused a drop in credit card spending, checks which changes are real, and flags the customers most likely to spend less next.",
+    dataLabel: "Synthetic data",
     badges: [
-      { text: "Airlines −13.9%", tone: "cobalt" },
-      { text: "4.6× better", tone: "neutral" },
+      {
+        text: "Airlines −13.9%",
+        tone: "cobalt",
+        title: "The only merchant group whose drop passed a significance test",
+      },
+      {
+        text: "4.6× risk lift",
+        tone: "neutral",
+        title: "The 10% riskiest customers were 4.6× more likely to cut spending than average",
+      },
     ],
-    metrics: [
-      { value: "−13.9%", label: "Airlines: the main cause", tone: "cobalt" },
-      { value: "−0.8%", label: "Total spending drop", tone: "neutral" },
-      { value: "4.6×", label: "Better at spotting at-risk merchants", tone: "emerald" },
-    ],
-    chart: {
-      title: "What happened to spending",
-      caption: "Change vs the year before",
-      bars: [
-        { label: "Early 2019 (all)", value: 1.1, display: "+1.1%" },
-        { label: "Late 2019 (all)", value: -0.8, display: "−0.8%" },
-        { label: "Airlines, late 2019", value: -13.9, display: "−13.9%", highlight: true },
+    overview: {
+      problem:
+        "Credit card spending (sales volume) fell 0.8% in the second half of 2019 compared with a year earlier, right after growing 1.1% in the first half. Nobody knew why. The business needed to know which merchants caused the drop, whether it was real or just noise, and which customers to act on first.",
+      approach: [
+        "Data: 24.4 million synthetic transactions. Kept clean credit card purchases from 2017–2019 (no refunds, errors, fraud, or $0 amounts).",
+        "KPI: spending per day, compared year over year, so months with different numbers of days don't distort the trend.",
+        "Split the change into three drivers (LMDI decomposition): active customers, how often they buy, and how much they spend per purchase. Did this by merchant group, merchant code, and merchant.",
+        "Checked which drops are real with a bootstrap test against a control year, then built a model that scores each customer's risk of spending less.",
+      ],
+      findings: [
+        "Travel & Entertainment explained the whole drop (−$154.2K) while all other merchants grew (+$25.6K). Airlines was the only group with a statistically significant drop (−13.9%).",
+        "Each merchant type dropped for a different reason: airlines lost customers, hotels saw fewer purchases, and travel agencies saw smaller purchases.",
+        "The drop was concentrated: 232 customers made up 80% of the Travel & Entertainment decline. Customers with a high travel share and slowing purchases were the most at risk.",
+      ],
+      findingCharts: [
+        {
+          kind: "bars",
+          title: "Change in spending by merchant group",
+          caption: "Late 2019 vs late 2018 · USD",
+          bars: [
+            { label: "Airlines", value: -103.2, display: "−$103.2K", highlight: true },
+            { label: "Hotels & Lodging", value: -43.0, display: "−$43.0K" },
+            { label: "Car Rental", value: -8.0, display: "−$8.0K" },
+            { label: "All other merchants", value: 25.6, display: "+$25.6K" },
+            { label: "Total", value: -128.6, display: "−$128.6K" },
+          ],
+        },
+      ],
+      results: [
+        {
+          value: "−13.9%",
+          label: "Airlines: the only real driver",
+          detail:
+            "95% confidence range −21.8% to −5.3%. In the control year (2018 vs 2017), no group dropped significantly.",
+          tone: "cobalt",
+        },
+        {
+          value: "4.6×",
+          label: "Risk lift in the top 10%",
+          detail:
+            "39.6% of the customers the model flagged really cut spending, vs an 8.7% base rate.",
+          tone: "emerald",
+        },
+        {
+          value: "19.8%",
+          label: "Of the next drop caught early",
+          detail:
+            "Scored at the June 2019 cutoff, the top 10% (91 customers) accounted for 19.8% of the Jul–Sep 2019 spending drop.",
+          tone: "neutral",
+        },
+      ],
+      resultCharts: [
+        {
+          kind: "bars",
+          title: "How well each method finds customers who will spend less",
+          caption: "Share who really cut spending · test months",
+          bars: [
+            { label: "All customers (base rate)", value: 8.7, display: "8.7%" },
+            { label: "Top 10% by simple rule", value: 29.5, display: "29.5%" },
+            { label: "Top 10% by LightGBM", value: 39.6, display: "39.6%", highlight: true },
+          ],
+        },
+      ],
+      impact: [
+        "Win back lost airline customers with offers targeted at airline merchant codes.",
+        "Match the offer to the driver: frequency promos for hotels, instalment offers for travel agencies.",
+        "Score customers every month and focus retention on the top 10%.",
+        "Run each campaign as an A/B test, because the model predicts risk but does not prove cause.",
       ],
     },
-    tools: ["Python", "LightGBM", "Google Colab"],
+    technical: {
+      dataset:
+        "IBM TabFormer synthetic credit card transactions (Kaggle): 24.4 million transactions, 2,000 customers, 6,146 cards, and 109 merchant codes. Scope: credit cards only, 2017–2019.",
+      target:
+        "A customer-month is labeled 1 if spending in the next 3 months falls below 70% of that customer's average quarterly spending over the past 12 months. Base rate in the test period: 8.7%.",
+      features: [
+        "28 features per customer-month: spending and transaction counts over 1, 3, 6, and 12 months, momentum ratios, travel and online share, ticket size, variability, recency, merchant variety, plus profile data such as credit limit, utilization, and FICO score.",
+        "Top SHAP drivers: a high travel share, fewer transactions in the last 3 months, volatile spending, and slowing momentum.",
+      ],
+      modelSelection: [
+        "Compared a simple rule, Logistic Regression, and LightGBM, choosing on a separate validation period.",
+        "Validation PR-AUC: LightGBM 0.445, Logistic Regression 0.429, rule 0.391. LightGBM was kept, with shallow trees and strong regularization to limit overfitting.",
+      ],
+      validation: [
+        "Time-based split: train on cutoffs Dec 2017–Sep 2018, validate on Dec 2018–Feb 2019, test on Jun–Sep 2019. No shuffling, so the model never sees the future.",
+        "Test: ROC-AUC 0.807, PR-AUC 0.470, and 39.6% precision in the top 10%, vs 0.749, 0.370, and 29.5% for the rule baseline.",
+        "Root-cause results were checked with a per-customer bootstrap (2,000 repeats). At merchant-code level, the number of \"significant\" codes matched the control year (a multiple-testing effect), so only the one consistent with the decomposition was reported.",
+      ],
+      errorHandling: [
+        "Some flagged customers are not unhappy: travel spending is irregular, so a \"drop\" can simply mean no trip was planned. That is why campaigns should be A/B tested before scaling.",
+      ],
+      limitations: [
+        "The data is synthetic, so the findings show the method, not a real bank's results.",
+        "The model predicts who will spend less; it does not prove why.",
+        "LightGBM is only moderately better than a simple rule (PR-AUC 0.47 vs 0.37).",
+        "A per-merchant forecast did not beat a naive baseline, so it was replaced by the bootstrap test.",
+        "Jan–Feb 2020 was excluded because of an anomaly in how the data was generated.",
+      ],
+    },
+    tools: ["Python", "pandas", "LightGBM", "scikit-learn", "SHAP", "Google Colab"],
     skills: ["Python", "Machine Learning", "Data Cleaning & EDA", "Google Colab", "GitHub"],
     image: "/projects/sv-decline.png",
-    // TODO: ganti dengan URL repo project SV setelah repo dibuat public
     link: "https://github.com/MinhajulKhairi/credit-card-spending-volume-diagnostics",
     linkLabel: "View on GitHub",
   },
+
+  /* ═══════════════ B · MACHINE LEARNING & AI ═══════════════ */
   {
     id: "absa",
-    category: "nlp-vision",
+    group: "ml",
     categoryLabel: "Language AI",
     date: "Oct 2025 — Jan 2026",
     role: "Undergraduate Thesis",
-    title: "Reading Student Reviews Automatically",
+    title: "Aspect-Based Sentiment Analysis (ABSA) for Campus Services",
     short:
       "An AI model that reads student reviews in Indonesian and tells whether each part of campus service is praised or criticized.",
-    problem:
-      "Reading campus service reviews by hand is slow, and one review often talks about several things at once, like lecturers and facilities. There were also very few labeled examples to learn from.",
-    approach:
-      "I used an LLM to write 1,000+ realistic practice reviews, then trained an Indonesian language model (IndoBERT) to judge 4 service areas separately. I put the model in a simple web dashboard.",
-    result:
-      "On real reviews it had never seen before, the model scored 75.49% (F1-score). This shows that practice data written by AI can teach a model to understand real reviews.",
     badges: [
-      { text: "75.49% F1", tone: "cobalt" },
-      { text: "4 areas", tone: "neutral" },
+      { text: "75.49% F1", tone: "cobalt", title: "Macro F1-score on real reviews the model had never seen" },
+      { text: "4 service areas", tone: "neutral" },
     ],
-    metrics: [
-      { value: "75.49%", label: "Score on real reviews (F1)", tone: "cobalt" },
-      { value: "1,000+", label: "AI-written practice reviews", tone: "neutral" },
-      { value: "4 areas", label: "Service areas checked (12 labels)", tone: "emerald" },
-    ],
+    overview: {
+      problem:
+        "Reading campus service reviews by hand is slow, and one review often talks about several things at once, such as lecturers and facilities. A single positive or negative score hides which part needs fixing, and there were very few labeled reviews to learn from.",
+      approach: [
+        "Used persona-based prompts with an AI chatbot (LLM) to write 1,000+ realistic Indonesian campus reviews as training data.",
+        "Cleaned the text, including an Indonesian slang dictionary, so informal writing is understood.",
+        "Fine-tuned IndoBERT, an Indonesian language model, to judge 4 service areas at once.",
+        "Tested only on real student reviews it had never seen, then deployed it in a Streamlit dashboard.",
+      ],
+      findings: [
+        "Practice data written by AI was enough to train a usable model when real labeled reviews were scarce.",
+        "Real reviews are harder: the score dropped from 88.68% on AI-written test data to 75.49% on real reviews, a 13-point gap worth knowing before deployment.",
+        "Judging each area separately reveals mixed reviews, such as good facilities but slow academic services, that a single score would hide.",
+      ],
+      results: [
+        {
+          value: "75.49%",
+          label: "Macro F1 on unseen real reviews",
+          detail: "vs 88.68% on AI-written test data. Macro F1 counts every label equally.",
+          tone: "cobalt",
+        },
+        {
+          value: "47.17%",
+          label: "Exact-match accuracy (real reviews)",
+          detail: "A much stricter test: all 4 areas must be right at once (72.11% on AI-written data).",
+          tone: "neutral",
+        },
+        {
+          value: "< 0.75",
+          label: "Confidence sent to human review",
+          detail: "Uncertain predictions are flagged instead of shown as fact.",
+          tone: "emerald",
+        },
+      ],
+      impact: [
+        "Faculty staff can see, per service area, what students praise or complain about.",
+        "Low-confidence results go to a person for review, so the dashboard supports decisions instead of replacing them.",
+      ],
+    },
+    technical: {
+      dataset:
+        "Training: 1,000+ Indonesian reviews generated with persona-based prompts. Testing: real student reviews about faculty services, never used in training.",
+      target:
+        "Multi-label: 4 service areas (academic services, support services, core facilities, supporting amenities) × 3 sentiments (negative, neutral, positive) = 12 labels.",
+      features: [
+        "Text normalization with an Indonesian slang dictionary before tokenization.",
+        "Model: indobenchmark/indobert-base-p2, fine-tuned for multi-label classification. The highest-probability sentiment is picked for each area.",
+      ],
+      validation: [
+        "Evaluated with macro F1 and exact-match (subset) accuracy, on both AI-written and real test sets.",
+        "Real test: macro F1 75.49%, exact match 47.17%. AI-written test: 88.68% and 72.11%.",
+      ],
+      errorHandling: [
+        "Every prediction has a confidence score; anything below 0.75 is marked \"Review needed\".",
+        "Reviewers can correct the label in the dashboard, and corrections are saved in the prediction log.",
+      ],
+      limitations: [
+        "Real test reviews come from one faculty, so results may not carry over to other campuses.",
+        "The model is better at single labels than at getting all 4 areas right at once (47.17% exact match).",
+      ],
+    },
     tools: ["Python", "IndoBERT", "Hugging Face", "Streamlit"],
-    skills: [
-      "Python",
-      "NLP",
-      "Model Fine-Tuning",
-      "Prompt Engineering",
-      "Streamlit",
-      "Google Colab",
-      "GitHub",
-    ],
+    skills: ["Python", "NLP", "Model Fine-Tuning", "Prompt Engineering", "Streamlit", "Google Colab", "GitHub"],
     image: "/projects/absa.png",
     link: "https://github.com/MinhajulKhairi/absa-mipa-unhas",
     linkLabel: "View on GitHub",
   },
+
   {
     id: "classify",
-    category: "nlp-vision",
+    group: "ml",
     categoryLabel: "Computer Vision",
     date: "Nov 2024",
     role: "AI Trainer",
     title: "Classify — Face-Based Attendance",
     short:
       "A camera-based attendance system that recognizes students' faces in real time, so no one has to call names.",
-    problem:
-      "Taking attendance by hand wastes class time and makes it easy for someone to sign in for a friend.",
-    approach:
-      "I prepared 3,873 face photos taken from different angles and lighting, then trained a face-detection model (YOLOv8) to find faces from a live camera.",
-    result:
-      "The model scored 0.995 out of 1 on the standard detection accuracy test (mAP@0.5), fast enough to run live in a classroom.",
     badges: [
-      { text: "0.995 score", tone: "emerald" },
+      { text: "0.995 mAP", tone: "emerald", title: "Detection score from 0 to 1 (mAP@0.5) on validation images" },
       { text: "Real-time", tone: "neutral" },
     ],
-    metrics: [
-      { value: "0.995", label: "Detection score (out of 1)", tone: "emerald" },
-      { value: "3,873", label: "Face photos prepared", tone: "neutral" },
-      { value: "Live", label: "Works with a live camera", tone: "cobalt" },
-    ],
+    overview: {
+      problem:
+        "Taking attendance by hand wastes class time and makes it easy for someone to sign in for a friend.",
+      approach: [
+        "Collected 3,873 face photos of 6 people from different angles and lighting, and labeled them in Roboflow.",
+        "Added blur and grayscale augmentation so the model copes with real classroom conditions.",
+        "Trained a YOLOv8m model to find and identify faces from a live camera.",
+      ],
+      findings: [
+        "The model identified all 6 people with a 0.995 detection score (mAP@0.5) on validation images.",
+        "It runs on a live camera feed, so attendance can be logged without calling names.",
+      ],
+      results: [
+        {
+          value: "0.995",
+          label: "Detection score (mAP@0.5)",
+          detail: "The standard accuracy test for object detection, from 0 to 1.",
+          tone: "emerald",
+        },
+        {
+          value: "6",
+          label: "People recognized",
+          detail: "One class per student; a small test group.",
+          tone: "neutral",
+        },
+        {
+          value: "Live",
+          label: "Works with a live camera",
+          detail: "Fast enough for a classroom setting.",
+          tone: "cobalt",
+        },
+      ],
+      impact: [
+        "Shows how attendance could be logged automatically, cutting roll calls and making proxy sign-ins harder. Time savings were not measured.",
+      ],
+    },
+    technical: {
+      dataset:
+        "3,873 labeled face images of 6 people, taken from different angles and lighting and annotated in Roboflow.",
+      target: "6 classes, one per student identity (face detection + identification).",
+      modelSelection: [
+        "YOLOv8m, trained for 100 epochs at 640 px with AdamW (learning rate 0.001, momentum 0.9).",
+      ],
+      validation: [
+        "On a separate validation set: mAP@0.5 = 0.995 and precision 0.995 across all classes; F1 reached 1.00 at a confidence of 0.8.",
+      ],
+      limitations: [
+        "Only 6 people, photographed in similar settings. Near-perfect scores are unlikely to hold for a full class, so a larger test is needed.",
+        "Not yet measured in real classes (time saved or error rate).",
+      ],
+    },
     tools: ["Python", "YOLOv8", "Roboflow"],
     skills: ["Python", "Machine Learning", "GitHub"],
     image: "/projects/classify.png",
     link: "https://github.com/MinhajulKhairi/Classify-Deep-Learning",
     linkLabel: "View on GitHub",
   },
+
   {
     id: "al-bayyan",
-    category: "nlp-vision",
+    group: "ml",
     categoryLabel: "Language AI",
     date: "Dec 2024",
     role: "Dataset Curator",
     title: "Al-Bayyan — Does a Fatwa Match Its Sources?",
     short:
-      "Checks how closely a fatwa matches the Qur'an and Hadith by comparing the meaning of the texts, not just the words.",
-    problem:
-      "Checking by hand whether a fatwa is in line with its religious sources takes a lot of time and expert reading.",
-    approach:
-      "I collected and cleaned 500+ pairs of texts and prepared them so two AI models (IndoBERT and LSTM) could compare their meaning. Pairs scoring 0.80 or higher were treated as a match.",
-    result:
-      "Delivered a clean, ready-to-use dataset and a working pipeline for comparing how well the two models understand meaning.",
+      "Compares the meaning of a fatwa with Qur'an and Hadith passages to check how closely they align, not just whether they share words.",
     badges: [
-      { text: "500+ pairs", tone: "cobalt" },
-      { text: "2 models", tone: "neutral" },
+      { text: "500+ text pairs", tone: "cobalt" },
+      { text: "Semantic similarity", tone: "neutral" },
     ],
-    metrics: [
-      { value: "500+", label: "Text pairs prepared", tone: "neutral" },
-      { value: "0.80", label: "Match threshold", tone: "cobalt" },
-      { value: "2", label: "AI models compared", tone: "emerald" },
-    ],
+    overview: {
+      problem:
+        "Checking by hand whether a fatwa is in line with its religious sources takes a lot of time and expert reading.",
+      approach: [
+        "Collected and cleaned 500+ pairs of fatwa and source passages.",
+        "Prepared the pairs so two AI models (IndoBERT and LSTM) could compare their meaning.",
+        "Used a similarity score of 0.80 or higher to count a pair as aligned.",
+      ],
+      findings: [
+        "Delivered a clean, ready-to-use dataset and pipeline for comparing how well the two models understand meaning.",
+      ],
+      results: [
+        { value: "500+", label: "Text pairs prepared", detail: "Collected and cleaned for modeling.", tone: "neutral" },
+        {
+          value: "0.80",
+          label: "Alignment threshold",
+          detail: "Cosine similarity of 0.80 or higher counts as a match.",
+          tone: "cobalt",
+        },
+        { value: "2", label: "Models compared", detail: "IndoBERT and LSTM.", tone: "emerald" },
+      ],
+    },
+    technical: {
+      dataset: "500+ Indonesian text pairs of fatwa rulings and Qur'an/Hadith passages.",
+      target: "A similarity score between a fatwa and a source passage; 0.80 or higher counts as aligned.",
+      modelSelection: ["IndoBERT embeddings compared with an LSTM baseline using cosine similarity."],
+      limitations: [
+        "My role was dataset curation. This portfolio does not report a final accuracy comparison between the two models, so the project shows data preparation, not a model result.",
+      ],
+    },
     tools: ["Python", "IndoBERT", "LSTM"],
     skills: ["Python", "NLP", "Data Cleaning & EDA"],
     image: "/projects/al-bayyan.png",
     link: "https://drive.google.com/file/d/1anwSQBoekUcsxOAB7OPtAQno_aNs1EhT/view?usp=sharing",
     linkLabel: "View document",
   },
-  {
-    id: "car-rental",
-    category: "web-apps",
-    categoryLabel: "Web App",
-    date: "Jun 2024",
-    role: "Full-stack Developer",
-    title: "Car Rental Website",
-    short:
-      "A website where customers can find, book, and pay for a rental car, while admins manage the cars and bookings.",
-    problem:
-      "Managing rentals by hand leads to double bookings and slow payment checks.",
-    approach:
-      "I led the front end (ReactJS) and built the back end (Python Flask), connected through an API so car availability updates right away.",
-    result:
-      "One platform for sign-up, login, booking, payment, and admin management, with separate views for customers and admins.",
-    badges: [
-      { text: "React + Flask", tone: "cobalt" },
-      { text: "2 user roles", tone: "neutral" },
-    ],
-    metrics: [
-      { value: "2", label: "User roles (customer, admin)", tone: "neutral" },
-      { value: "Live", label: "Car availability", tone: "cobalt" },
-      { value: "5", label: "Main features", tone: "emerald" },
-    ],
-    tools: ["ReactJS", "Python Flask", "REST API"],
-    skills: ["Python", "GitHub"],
-    image: "/projects/car-rental.jpeg",
-    link: "https://github.com/MinhajulKhairi/Car-Rental",
-    linkLabel: "View on GitHub",
-  },
-  {
-    id: "epicbooks",
-    category: "web-apps",
-    categoryLabel: "Android App",
-    date: "May 2024",
-    role: "Full-stack Developer",
-    title: "EpicBooks — Book Finder App",
-    short:
-      "An Android app for looking up books and reading details like the author, publisher, and reviews.",
-    problem:
-      "Readers wanted a quick way to search for books and see their details on their phone.",
-    approach:
-      "I built the app in Java with Android Studio and connected it to an online book database using Retrofit.",
-    result:
-      "A working app that shows each book's title, author, publisher, and reviews in a clean list and detail view.",
-    badges: [
-      { text: "Android", tone: "cobalt" },
-      { text: "Java", tone: "neutral" },
-    ],
-    metrics: [
-      { value: "Android", label: "Platform", tone: "neutral" },
-      { value: "Java", label: "Language", tone: "cobalt" },
-      { value: "Online", label: "Live book data via API", tone: "emerald" },
-    ],
-    tools: ["Android Studio", "Java", "Retrofit"],
-    skills: ["GitHub"],
-    image: "/projects/epicbooks.png",
-    link: "https://github.com/MinhajulKhairi/EpicBooks-Project",
-    linkLabel: "View on GitHub",
-  },
+
+  /* ═══════════════ C · ADDITIONAL TECHNICAL PROJECTS ═══════════════ */
   {
     id: "sweetlife",
-    category: "web-apps",
-    categoryLabel: "Health + AI",
+    group: "additional",
+    categoryLabel: "Health + ML",
     date: "2024",
     role: "Machine Learning Developer",
     title: "SweetLife — Diabetes Risk Checker",
-    short:
-      "A website that estimates a person's diabetes risk from basic health information.",
-    problem:
-      "Early diabetes screening helps people act sooner, but not everyone can easily get checked.",
-    approach:
-      "I cleaned and analyzed health data, trained a Random Forest model to classify diabetes risk, and connected it to a website.",
-    result:
-      "Users enter their health details and get an instant risk estimate on the website.",
-    note: "Built for learning purposes. It is not a medical diagnosis.",
+    short: "A website that estimates a person's diabetes risk from basic health information.",
     badges: [
       { text: "Random Forest", tone: "emerald" },
-      { text: "Web", tone: "neutral" },
+      { text: "Web app", tone: "neutral" },
     ],
-    metrics: [
-      { value: "Instant", label: "Risk estimate", tone: "emerald" },
-      { value: "Web", label: "Easy to use online", tone: "cobalt" },
-      { value: "RF", label: "Random Forest model", tone: "neutral" },
-    ],
+    overview: {
+      problem: "Early diabetes screening helps people act sooner, but not everyone can easily get checked.",
+      approach: [
+        "Cleaned and explored health data.",
+        "Trained a Random Forest model to classify diabetes risk.",
+        "Connected the model to a website for instant results.",
+      ],
+      results: [
+        { value: "Instant", label: "Risk estimate", detail: "Users enter health details and get a result right away.", tone: "emerald" },
+        { value: "Web", label: "Easy to use online", detail: "No installation needed.", tone: "cobalt" },
+        { value: "RF", label: "Random Forest model", detail: "Combines many decision trees.", tone: "neutral" },
+      ],
+    },
+    technical: {
+      dataset: "Structured health data with clinical indicators.",
+      limitations: ["Built for learning purposes. It is not a medical diagnosis."],
+    },
     tools: ["Python", "Scikit-learn", "Random Forest"],
     skills: ["Python", "Machine Learning", "Data Cleaning & EDA", "GitHub"],
     image: "/projects/sweetlife.jpeg",
     link: "https://github.com/MinhajulKhairi/DM-ML24-Projeck",
     linkLabel: "View on GitHub",
   },
+
+  {
+    id: "car-rental",
+    group: "additional",
+    categoryLabel: "Web App",
+    date: "Jun 2024",
+    role: "Full-stack Developer",
+    title: "Car Rental Website",
+    short:
+      "A website where customers can find, book, and pay for a rental car, while admins manage the cars and bookings.",
+    badges: [
+      { text: "React + Flask", tone: "cobalt" },
+      { text: "2 user roles", tone: "neutral" },
+    ],
+    overview: {
+      problem: "Managing rentals by hand leads to double bookings and slow payment checks.",
+      approach: [
+        "Led the front end with ReactJS.",
+        "Built the back end with Python Flask.",
+        "Connected both through a REST API so car availability updates right away.",
+      ],
+      results: [
+        { value: "2", label: "User roles", detail: "Customer and admin, each with its own view.", tone: "neutral" },
+        { value: "Live", label: "Car availability", detail: "Updates right after each booking.", tone: "cobalt" },
+        { value: "5", label: "Main features", detail: "Sign-up, login, booking, payment, and admin management.", tone: "emerald" },
+      ],
+    },
+    technical: { dataset: "Application database for cars, bookings, users, and payments." },
+    tools: ["ReactJS", "Python Flask", "REST API"],
+    skills: ["Python", "GitHub"],
+    image: "/projects/car-rental.jpeg",
+    link: "https://github.com/MinhajulKhairi/Car-Rental",
+    linkLabel: "View on GitHub",
+  },
+
+  {
+    id: "epicbooks",
+    group: "additional",
+    categoryLabel: "Android App",
+    date: "May 2024",
+    role: "Full-stack Developer",
+    title: "EpicBooks — Book Finder App",
+    short: "An Android app for looking up books and reading details like the author, publisher, and reviews.",
+    badges: [
+      { text: "Android", tone: "cobalt" },
+      { text: "Java", tone: "neutral" },
+    ],
+    overview: {
+      problem: "Readers wanted a quick way to search for books and see their details on their phone.",
+      approach: [
+        "Built the app in Java with Android Studio.",
+        "Connected it to an online book database using Retrofit.",
+      ],
+      results: [
+        { value: "Android", label: "Platform", detail: "Native app built in Android Studio.", tone: "neutral" },
+        { value: "Java", label: "Language", tone: "cobalt" },
+        { value: "Online", label: "Live book data", detail: "Pulled from an online book database through an API.", tone: "emerald" },
+      ],
+    },
+    technical: { dataset: "Online book database accessed through a REST API." },
+    tools: ["Android Studio", "Java", "Retrofit"],
+    skills: ["GitHub"],
+    image: "/projects/epicbooks.png",
+    link: "https://github.com/MinhajulKhairi/EpicBooks-Project",
+    linkLabel: "View on GitHub",
+  },
 ];
+
+
+/* -------------------------------------------------------------------------- */
+/* INDUSTRY CASE STUDY — BRI internship (general, no sensitive details)       */
+/* -------------------------------------------------------------------------- */
+
+const BRI_CASE = {
+  intro: [
+    {
+      title: "Business context",
+      text: "The Card Product Management team runs co-branded credit card programs with partner companies. Cardholders earn reward points and joining bonuses, and partners bill the bank for them. The team needs to be sure these records agree, and to see how each program is performing.",
+    },
+    {
+      title: "Data challenge",
+      text: "The information sits in separate sources: transaction records, card records, and partner invoices or reports. Each source has its own format, keys, and reporting period, so they can't be compared as they are, and mismatches are easy to miss when checked by hand.",
+    },
+  ],
+  workflow: [
+    { title: "Multiple data sources", items: ["Transaction records", "Card records", "Partner invoices & reports"] },
+    { title: "Data preparation", items: ["Excel Power Query", "Cleaning", "Standardizing formats & keys"] },
+    { title: "Data reconciliation", items: ["Record matching", "Exception list for review"] },
+    { title: "KPI monitoring", items: ["Interactive HTML dashboard", "Target & year-over-year tracking", "Reporting"] },
+  ],
+  role: [
+    "Processed and standardized data from multiple sources using Excel Power Query.",
+    "Developed record-matching workflows to identify potential data discrepancies.",
+    "Designed an interactive HTML dashboard for KPI monitoring.",
+    "Prepared performance comparisons against targets and previous-year results.",
+  ],
+  contributions: [
+    "Developed an interactive HTML dashboard to consolidate co-branded card performance metrics, supporting more structured weekly reporting and monitoring.",
+    "Flagged customers who may have qualified for a joining bonus but were missing from partner reports, so the team could review them.",
+    "Set up the matching of reward points against partner invoices as a month-by-month Power Query process.",
+    "Supported partnership reviews by comparing each program against its targets and the previous year.",
+  ],
+  note: "This case study describes the workflow only. No internal data, partner names, figures, screenshots, or documents are shown. Contributions are described qualitatively because time savings and accuracy gains have not been formally measured.",
+};
 
 /* -------------------------------------------------------------------------- */
 /* EXPERIENCE — synced with CV                                                */
@@ -311,7 +744,7 @@ const EXPERIENCE = [
     bullets: [
       "Matched 6.5M+ co-branded credit card point records (2022–2026) against partner invoices, processing the data month by month in Excel Power Query.",
       "Found customers who were likely eligible for a Welcome Bonus but missing from partner reports, by cross-checking transaction, card, and SFTP data.",
-      "Built an interactive HTML KPI dashboard that brings co-branded card metrics into one place and replaces the team's manual weekly report.",
+      "Developed an interactive HTML KPI dashboard to consolidate co-branded card metrics, supporting more structured weekly reporting and monitoring.",
       "Compared co-branded card performance against targets and last year's results to support partnership reviews.",
     ],
     tags: ["Excel Power Query", "Data Reconciliation", "KPI Dashboard", "Credit Card Analytics"],
@@ -419,7 +852,7 @@ export default function Home() {
             <div className="space-y-6 lg:col-span-7">
               <Reveal>
                 <div className="font-code inline-flex items-center gap-2 rounded-full border border-[#BFDBFE]/70 bg-[#EFF6FF] px-3 py-1 text-xs font-medium text-[#1D4ED8]">
-                  Data Analyst &amp; Data Scientist · Jakarta
+                  Data Analyst &amp; Applied Data Scientist
                 </div>
               </Reveal>
 
@@ -441,10 +874,11 @@ export default function Home() {
 
               <Reveal delay={120}>
                 <p className="max-w-xl text-base leading-relaxed text-[#475569] sm:text-[17px]">
-                  Information Systems graduate from Universitas Hasanuddin (GPA
-                  3.90/4.00), now a Data Analytics Intern in Card Product
-                  Management at Bank Rakyat Indonesia. I work with Excel, Python,
-                  and SQL to turn messy data into numbers people can act on.
+                  Bachelor of Computer in Information Systems from Universitas
+                  Hasanuddin (GPA 3.90/4.00), now a Data Analytics Intern in Card
+                  Product Management at Bank Rakyat Indonesia. I use Excel,
+                  Python, and SQL to turn business data into clear decisions, and
+                  build machine learning models when they add real value.
                 </p>
               </Reveal>
 
@@ -501,7 +935,7 @@ export default function Home() {
                     tone: "emerald",
                   },
                   {
-                    label: "Better at spotting at-risk merchants",
+                    label: "Better at finding customers likely to spend less",
                     sub: "Spending-drop project",
                     value: "4.6×",
                     tone: "cobalt",
@@ -510,7 +944,7 @@ export default function Home() {
                 academic={[
                   {
                     label: "GPA, Bachelor of Computer",
-                    sub: "Universitas Hasanuddin",
+                    sub: "Information Systems · Universitas Hasanuddin",
                     value: "3.90",
                     tone: "neutral",
                   },
@@ -544,10 +978,6 @@ export default function Home() {
                 <h2 className="font-display mt-1 text-3xl font-bold text-[#0F172A] sm:text-4xl">
                   Selected work
                 </h2>
-                <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#475569]">
-                  Click any card to see the
-                  problem, what I did, and the result.
-                </p>
               </div>
             </div>
           </Reveal>
@@ -635,6 +1065,8 @@ export default function Home() {
                       </a>
                     )}
                   </div>
+
+                  {job.current && <BriCaseStudy />}
                 </div>
               </Reveal>
             ))}
@@ -680,7 +1112,7 @@ export default function Home() {
                         Bachelor of Computer
                       </h3>
                       <p className="mt-0.5 text-xs text-[#475569]">
-                        Universitas Hasanuddin · Aug 2022 — May 2026
+                        Information Systems · Universitas Hasanuddin · Aug 2022 — May 2026
                       </p>
                     </div>
                     <span className="font-code shrink-0 rounded-md bg-[#ECFDF5] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#059669]">
@@ -775,7 +1207,7 @@ export default function Home() {
                 <div className="space-y-2">
                   <SectionLabel>Contact</SectionLabel>
                   <h2 className="font-display text-2xl font-bold text-[#0F172A] sm:text-4xl">
-                    Let&apos;s talk about data.
+                    Let&apos;s connect.
                   </h2>
                   <p className="max-w-md text-sm leading-relaxed text-[#475569]">
                     Open to full-time Data Analyst and Data Scientist roles.
@@ -832,5 +1264,135 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
     <span className="font-code text-xs font-medium uppercase tracking-wider text-[#1D4ED8]">
       {children}
     </span>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* BRI CASE STUDY — collapsible inside the Experience card                    */
+/* -------------------------------------------------------------------------- */
+
+function BriCaseStudy() {
+  return (
+    <details
+      id="internship"
+      className="group mt-6 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] open:bg-white"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-[#F1F5F9] [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block text-sm font-semibold text-[#0F172A]">
+            See how I worked: data reconciliation &amp; KPI monitoring
+          </span>
+          <span className="mt-0.5 block text-xs text-[#64748B]">
+            Context, workflow, my role, and contributions · illustrative &amp; anonymized
+          </span>
+        </span>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#475569] transition-transform group-open:rotate-180">
+          <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
+      </summary>
+
+      <div className="space-y-6 border-t border-[#E5E7EB] p-5 sm:p-6">
+        {/* Context + challenge */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {BRI_CASE.intro.map((block) => (
+            <div key={block.title} className="space-y-1.5">
+              <h4 className="font-code text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                {block.title}
+              </h4>
+              <p className="text-sm leading-relaxed text-[#475569]">{block.text}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Workflow */}
+        <div className="space-y-3">
+          <h4 className="font-code text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
+            Analytical workflow
+          </h4>
+          <ol className="grid grid-cols-1 gap-3 lg:grid-cols-4 lg:gap-0">
+            {BRI_CASE.workflow.map((step, i) => {
+              const last = i === BRI_CASE.workflow.length - 1;
+              return (
+                <li key={step.title} className="relative flex lg:pr-5">
+                  <div
+                    className={`w-full rounded-xl border bg-white p-3.5 ${
+                      last ? "border-[#A7F3D0]" : "border-[#E5E7EB]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`font-code flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${
+                          last ? "bg-[#ECFDF5] text-[#059669]" : "bg-[#EFF6FF] text-[#1D4ED8]"
+                        }`}
+                      >
+                        {i + 1}
+                      </span>
+                      <h5 className="text-[13px] font-bold text-[#0F172A]">{step.title}</h5>
+                    </div>
+                    <ul className="mt-2 space-y-0.5">
+                      {step.items.map((item) => (
+                        <li key={item} className="flex items-start gap-2 text-xs text-[#475569]">
+                          <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-[#94A3B8]" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  {!last && (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-0 top-1/2 hidden w-5 -translate-y-1/2 text-center text-[#94A3B8] lg:block"
+                      >
+                        →
+                      </span>
+                      <span aria-hidden="true" className="absolute -bottom-3 left-5 z-10 text-[#94A3B8] lg:hidden">
+                        ↓
+                      </span>
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        {/* Role + contributions */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="space-y-2">
+            <h4 className="font-code text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
+              My role &amp; responsibilities
+            </h4>
+            <ul className="space-y-1.5">
+              {BRI_CASE.role.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#0F172A]">
+                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#1D4ED8]" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="space-y-2">
+            <h4 className="font-code text-[11px] font-semibold uppercase tracking-wider text-[#059669]">
+              Business contributions
+            </h4>
+            <ul className="space-y-1.5">
+              {BRI_CASE.contributions.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#0F172A]">
+                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <p className="rounded-xl border border-dashed border-[#E5E7EB] px-4 py-3 text-xs leading-relaxed text-[#64748B]">
+          {BRI_CASE.note}
+        </p>
+      </div>
+    </details>
   );
 }
