@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
-// @ts-expect-error Global CSS is handled by Next.js, not TypeScript module resolution.
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 
 const display = Plus_Jakarta_Sans({
@@ -17,13 +16,6 @@ const sans = Inter({
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: "Minhajul Yusri Khairi — Data Analyst & Data Scientist",
   description:
@@ -31,8 +23,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://minhajul-portofolio.vercel.app"),
   openGraph: {
     title: "Minhajul Yusri Khairi — Data Analyst & Data Scientist",
-    description:
-      "Turning messy data into clear decisions.",
+    description: "Turning messy data into clear decisions.",
     url: "https://minhajul-portofolio.vercel.app",
     locale: "en_US",
     type: "website",
@@ -45,10 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${sans.variable} ${mono.variable}`}
-    >
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>{children}</body>
     </html>
   );
