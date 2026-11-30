@@ -1,37 +1,38 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
+// @ts-expect-error Global CSS is handled by Next.js, not TypeScript module resolution.
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const display = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-space-grotesk",
+  weight: ["600", "700", "800"],
+  variable: "--font-display",
   display: "swap",
 });
 
-const inter = Inter({
+const sans = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-plex-sans",
+  variable: "--font-sans",
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({
+const mono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
+  variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Minhajul Yusri Khairi — Data Analyst & Data Scientist",
   description:
-    "Portfolio of Minhajul Yusri Khairi: Data Analyst & Data Scientist focused on banking and credit card analytics, churn modeling, and NLP. Information Systems graduate of Universitas Hasanuddin.",
+    "Portfolio of Minhajul Yusri Khairi, Data Analyst & Data Scientist who turns messy data into clear decisions, with hands-on analytics experience at Bank Rakyat Indonesia.",
   metadataBase: new URL("https://minhajul-portofolio.vercel.app"),
   openGraph: {
     title: "Minhajul Yusri Khairi — Data Analyst & Data Scientist",
     description:
-      "Banking & Credit Card Analytics · Churn & Spend Modeling · NLP",
+      "Turning messy data into clear decisions.",
     url: "https://minhajul-portofolio.vercel.app",
     locale: "en_US",
     type: "website",
@@ -44,8 +45,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable}`}>
-      <body className="font-body antialiased">{children}</body>
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+    >
+      <body>{children}</body>
     </html>
   );
 }
