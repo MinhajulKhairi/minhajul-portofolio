@@ -382,6 +382,7 @@ const PROJECTS: Project[] = [
     tools: ["Python", "pandas", "LightGBM", "scikit-learn", "SHAP", "Google Colab"],
     skills: ["Python", "Machine Learning", "Data Cleaning & EDA", "Google Colab", "GitHub"],
     image: "/projects/sv-decline.png",
+    // TODO: ganti dengan URL repo project SV setelah repo dibuat public
     link: "https://github.com/MinhajulKhairi/credit-card-spending-volume-diagnostics",
     linkLabel: "View on GitHub",
   },
@@ -393,7 +394,7 @@ const PROJECTS: Project[] = [
     categoryLabel: "Language AI",
     date: "Oct 2025 — Jan 2026",
     role: "Undergraduate Thesis",
-    title: "Aspect-Based Sentiment Analysis (ABSA) for Campus Services",
+    title: "Reading Student Reviews Automatically",
     short:
       "An AI model that reads student reviews in Indonesian and tells whether each part of campus service is praised or criticized.",
     badges: [
@@ -695,39 +696,83 @@ const PROJECTS: Project[] = [
 
 
 /* -------------------------------------------------------------------------- */
-/* INDUSTRY CASE STUDY — BRI internship (general, no sensitive details)       */
+/* INDUSTRY CASE STUDY — BRI internship: offline BI dashboard prototype       */
+/* General description only: no internal data, partner names, or figures.     */
 /* -------------------------------------------------------------------------- */
 
 const BRI_CASE = {
-  intro: [
+  title: "Developing an Offline BI Dashboard Prototype for Credit Card Product Monitoring",
+  context:
+    "The Card Product Management team monitors co-branded credit card programs through several spreadsheet-based reports. Monthly product metrics have to be reviewed across different dimensions, reporting periods, and targets, which opened room for a more structured and interactive way to monitor KPIs.",
+  objective:
+    "Develop an interactive dashboard prototype that consolidates product metrics in one place and gives a structured way to explore monthly trends, year-on-year performance, target achievement, and data consistency.",
+  approach: [
     {
-      title: "Business context",
-      text: "The Card Product Management team runs co-branded credit card programs with partner companies. Cardholders earn reward points and joining bonuses, and partners bill the bank for them. The team needs to be sure these records agree, and to see how each program is performing.",
+      title: "Spreadsheet processing",
+      items: [
+        "Excel and CSV upload, including several files at once",
+        "Automatic parsing of monthly tables and dimensions",
+        "Support for password-protected Excel files",
+      ],
     },
     {
-      title: "Data challenge",
-      text: "The information sits in separate sources: transaction records, card records, and partner invoices or reports. Each source has its own format, keys, and reporting period, so they can't be compared as they are, and mismatches are easy to miss when checked by hand.",
+      title: "KPI monitoring",
+      items: [
+        "KPI cards with year-on-year comparison",
+        "Filters by year, month, dimension, and card type",
+        "Automatic insights against the previous year",
+      ],
+    },
+    {
+      title: "Analytical features",
+      items: [
+        "Monthly trends, annual and cumulative views",
+        "Composition, Top N, and target-vs-actual gap analysis",
+        "Derived indicators with configurable aggregation",
+      ],
+    },
+    {
+      title: "Data quality & privacy",
+      items: [
+        "Checks for missing months, text-stored numbers, and totals that don't add up",
+        "Runs fully offline in the browser; outside connections blocked by a Content Security Policy",
+        "Data kept only in the open tab and cleared automatically after inactivity",
+      ],
     },
   ],
-  workflow: [
-    { title: "Multiple data sources", items: ["Transaction records", "Card records", "Partner invoices & reports"] },
-    { title: "Data preparation", items: ["Excel Power Query", "Cleaning", "Standardizing formats & keys"] },
-    { title: "Data reconciliation", items: ["Record matching", "Exception list for review"] },
-    { title: "KPI monitoring", items: ["Interactive HTML dashboard", "Target & year-over-year tracking", "Reporting"] },
+  sections: [
+    ["Summary", "KPI cards, YoY, automatic insights"],
+    ["Trends", "Up to 4 years, annual & cumulative"],
+    ["Composition", "Breakdown by dimension, Top N"],
+    ["Target vs Actual", "Achievement, gap, status"],
+    ["Indicators", "Derived product KPIs"],
+    ["Data Explorer", "Raw sheets, parsed tables, heatmap"],
+    ["Data Quality", "Validation & consistency checks"],
+    ["Settings", "Aggregation, data type, unit, display"],
   ],
-  role: [
-    "Processed and standardized data from multiple sources using Excel Power Query.",
-    "Developed record-matching workflows to identify potential data discrepancies.",
-    "Designed an interactive HTML dashboard for KPI monitoring.",
-    "Prepared performance comparisons against targets and previous-year results.",
+  indicators: [
+    ["Active ratio", "Active Card ÷ Live Card"],
+    ["SV per active card", "SV ÷ Active Card"],
+    ["Ticket size", "SV ÷ Transactions"],
+    ["Transactions per active card", "Transactions ÷ Active Card"],
+    ["NPL ratio", "NPL ÷ ENR"],
+    ["Write-off ratio", "Write-off (YTD) ÷ ENR (position)"],
+    ["CKPN coverage", "CKPN ÷ NPL"],
+    ["Profit ÷ ENR", "Profit (YTD) ÷ ENR (position)"],
   ],
-  contributions: [
-    "Developed an interactive HTML dashboard to consolidate co-branded card performance metrics, supporting more structured weekly reporting and monitoring.",
-    "Flagged customers who may have qualified for a joining bonus but were missing from partner reports, so the team could review them.",
-    "Set up the matching of reward points against partner invoices as a month-by-month Power Query process.",
-    "Supported partnership reviews by comparing each program against its targets and the previous year.",
+  rules: [
+    "Flow metrics such as SV and transactions are summed year-to-date; stock metrics such as ENR and live cards use the latest position; ratios are averaged, never summed.",
+    "Target status: ≥ 100% achieved, 90–99% close, below 90% under target.",
   ],
-  note: "This case study describes the workflow only. No internal data, partner names, figures, screenshots, or documents are shown. Contributions are described qualitatively because time savings and accuracy gains have not been formally measured.",
+  deliverables: [
+    "An interactive HTML/JavaScript dashboard prototype with eight analytical sections.",
+    "KPI monitoring, historical comparison, and target achievement in a single interface.",
+    "Configurable data processing and data quality review features.",
+    "A reusable structure that can read any spreadsheet following the expected format.",
+  ],
+  tools: ["HTML", "CSS", "JavaScript", "SheetJS", "Chart.js", "Excel", "CSV", "KPI Design", "Data Quality"],
+  status:
+    "Built as an internship assignment and still at the prototype stage. It has not been deployed or adopted for operational use, so no reporting efficiency gains, user adoption, or business impact are claimed. No internal data, partner names, figures, screenshots, or documents are shown here.",
 };
 
 /* -------------------------------------------------------------------------- */
@@ -742,12 +787,12 @@ const EXPERIENCE = [
     period: "Sep 2026 — Present",
     current: true,
     bullets: [
-      "Matched 6.5M+ co-branded credit card point records (2022–2026) against partner invoices, processing the data month by month in Excel Power Query.",
-      "Found customers who were likely eligible for a Welcome Bonus but missing from partner reports, by cross-checking transaction, card, and SFTP data.",
-      "Developed an interactive HTML KPI dashboard to consolidate co-branded card metrics, supporting more structured weekly reporting and monitoring.",
-      "Compared co-branded card performance against targets and last year's results to support partnership reviews.",
+      "Reconciled 6.5M+ co-branded credit card point records (2022–2026) against partner invoices, processing the data month by month in Excel Power Query.",
+      "Identified customers who were likely eligible for a Welcome Bonus but missing from partner reports, by cross-checking transaction, card, and SFTP data.",
+      "Developed an offline HTML/JavaScript BI dashboard prototype with KPI summaries, year-on-year trends, target-vs-actual analysis, and data quality checks.",
+      "Designed derived product indicators such as active card ratio, ticket size, and NPL ratio, each following its own aggregation rule.",
     ],
-    tags: ["Excel Power Query", "Data Reconciliation", "KPI Dashboard", "Credit Card Analytics"],
+    tags: ["Excel Power Query", "Data Reconciliation", "HTML/JavaScript", "BI Dashboard", "Credit Card Analytics"],
   },
   {
     role: "AI Evaluation & Annotation (Freelance)",
@@ -874,8 +919,8 @@ export default function Home() {
 
               <Reveal delay={120}>
                 <p className="max-w-xl text-base leading-relaxed text-[#475569] sm:text-[17px]">
-                  Bachelor of Computer in Information Systems from Universitas
-                  Hasanuddin (GPA 3.90/4.00), now a Data Analytics Intern in Card
+                  Information Systems graduate from Universitas
+                  Hasanuddin, now a Data Analytics Intern in Card
                   Product Management at Bank Rakyat Indonesia. I use Excel,
                   Python, and SQL to turn business data into clear decisions, and
                   build machine learning models when they add real value.
@@ -1271,6 +1316,16 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 /* BRI CASE STUDY — collapsible inside the Experience card                    */
 /* -------------------------------------------------------------------------- */
 
+function CaseHeading({ n, children, tone = "cobalt" }: { n: string; children: React.ReactNode; tone?: "cobalt" | "emerald" | "muted" }) {
+  const color = tone === "emerald" ? "text-[#059669]" : tone === "muted" ? "text-[#64748B]" : "text-[#1D4ED8]";
+  return (
+    <div className="flex items-center gap-2">
+      <span className="font-display text-lg font-extrabold text-[#CBD5E1]">{n}</span>
+      <h4 className={`font-code text-[11px] font-semibold uppercase tracking-wider ${color}`}>{children}</h4>
+    </div>
+  );
+}
+
 function BriCaseStudy() {
   return (
     <details
@@ -1279,11 +1334,17 @@ function BriCaseStudy() {
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-[#F1F5F9] [&::-webkit-details-marker]:hidden">
         <span>
-          <span className="block text-sm font-semibold text-[#0F172A]">
-            See how I worked: data reconciliation &amp; KPI monitoring
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-[#0F172A]">
+              See the project: offline BI dashboard prototype
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-medium text-[#B45309]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+              Prototype
+            </span>
           </span>
           <span className="mt-0.5 block text-xs text-[#64748B]">
-            Context, workflow, my role, and contributions · illustrative &amp; anonymized
+            Context, approach, 8 dashboard sections, derived KPIs, and status · illustrative &amp; anonymized
           </span>
         </span>
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#475569] transition-transform group-open:rotate-180">
@@ -1293,105 +1354,128 @@ function BriCaseStudy() {
         </span>
       </summary>
 
-      <div className="space-y-6 border-t border-[#E5E7EB] p-5 sm:p-6">
-        {/* Context + challenge */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {BRI_CASE.intro.map((block) => (
-            <div key={block.title} className="space-y-1.5">
-              <h4 className="font-code text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                {block.title}
-              </h4>
-              <p className="text-sm leading-relaxed text-[#475569]">{block.text}</p>
-            </div>
-          ))}
-        </div>
+      <div className="space-y-7 border-t border-[#E5E7EB] p-5 sm:p-6">
+        <h3 className="font-display text-lg font-bold leading-snug text-[#0F172A] sm:text-xl">
+          {BRI_CASE.title}
+        </h3>
 
-        {/* Workflow */}
-        <div className="space-y-3">
-          <h4 className="font-code text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
-            Analytical workflow
-          </h4>
-          <ol className="grid grid-cols-1 gap-3 lg:grid-cols-4 lg:gap-0">
-            {BRI_CASE.workflow.map((step, i) => {
-              const last = i === BRI_CASE.workflow.length - 1;
-              return (
-                <li key={step.title} className="relative flex lg:pr-5">
-                  <div
-                    className={`w-full rounded-xl border bg-white p-3.5 ${
-                      last ? "border-[#A7F3D0]" : "border-[#E5E7EB]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`font-code flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${
-                          last ? "bg-[#ECFDF5] text-[#059669]" : "bg-[#EFF6FF] text-[#1D4ED8]"
-                        }`}
-                      >
-                        {i + 1}
-                      </span>
-                      <h5 className="text-[13px] font-bold text-[#0F172A]">{step.title}</h5>
-                    </div>
-                    <ul className="mt-2 space-y-0.5">
-                      {step.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-xs text-[#475569]">
-                          <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-[#94A3B8]" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  {!last && (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="absolute right-0 top-1/2 hidden w-5 -translate-y-1/2 text-center text-[#94A3B8] lg:block"
-                      >
-                        →
-                      </span>
-                      <span aria-hidden="true" className="absolute -bottom-3 left-5 z-10 text-[#94A3B8] lg:hidden">
-                        ↓
-                      </span>
-                    </>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-
-        {/* Role + contributions */}
+        {/* 01 + 02 */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="space-y-2">
-            <h4 className="font-code text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
-              My role &amp; responsibilities
-            </h4>
-            <ul className="space-y-1.5">
-              {BRI_CASE.role.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#0F172A]">
-                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#1D4ED8]" />
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <CaseHeading n="01">Business context</CaseHeading>
+            <p className="text-sm leading-relaxed text-[#475569]">{BRI_CASE.context}</p>
           </div>
           <div className="space-y-2">
-            <h4 className="font-code text-[11px] font-semibold uppercase tracking-wider text-[#059669]">
-              Business contributions
-            </h4>
-            <ul className="space-y-1.5">
-              {BRI_CASE.contributions.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#0F172A]">
-                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" />
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <CaseHeading n="02">Development objective</CaseHeading>
+            <p className="text-sm leading-relaxed text-[#475569]">{BRI_CASE.objective}</p>
           </div>
         </div>
 
-        <p className="rounded-xl border border-dashed border-[#E5E7EB] px-4 py-3 text-xs leading-relaxed text-[#64748B]">
-          {BRI_CASE.note}
-        </p>
+        {/* 03 approach */}
+        <div className="space-y-3">
+          <CaseHeading n="03">Development approach</CaseHeading>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {BRI_CASE.approach.map((step, i) => (
+              <div key={step.title} className="rounded-xl border border-[#E5E7EB] bg-white p-3.5">
+                <div className="flex items-center gap-2">
+                  <span className="font-code flex h-5 w-5 items-center justify-center rounded-full bg-[#EFF6FF] text-[10px] font-semibold text-[#1D4ED8]">
+                    {i + 1}
+                  </span>
+                  <h5 className="text-[13px] font-bold text-[#0F172A]">{step.title}</h5>
+                </div>
+                <ul className="mt-2 space-y-1">
+                  {step.items.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-[#475569]">
+                      <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-[#94A3B8]" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 04 sections + indicators */}
+        <div className="space-y-3">
+          <CaseHeading n="04" tone="emerald">Prototype deliverables</CaseHeading>
+          <ul className="space-y-1.5">
+            {BRI_CASE.deliverables.map((item) => (
+              <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#0F172A]">
+                <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" />
+                {item}
+              </li>
+            ))}
+          </ul>
+
+          <div className="grid grid-cols-1 gap-4 pt-2 lg:grid-cols-2">
+            {/* Eight sections */}
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-4">
+              <div className="font-code mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                Eight dashboard sections
+              </div>
+              <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {BRI_CASE.sections.map(([name, desc], i) => (
+                  <li key={name} className="flex gap-2.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2">
+                    <span className="font-code text-[11px] font-semibold text-[#1D4ED8]">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span>
+                      <span className="block text-xs font-semibold text-[#0F172A]">{name}</span>
+                      <span className="block text-[11px] text-[#64748B]">{desc}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* Derived indicators */}
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-4">
+              <div className="font-code mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                Derived indicators &amp; business rules
+              </div>
+              <table className="w-full text-left text-xs">
+                <tbody>
+                  {BRI_CASE.indicators.map(([name, formula]) => (
+                    <tr key={name} className="border-t border-[#E5E7EB] first:border-t-0">
+                      <td className="py-1.5 pr-3 font-medium text-[#0F172A]">{name}</td>
+                      <td className="font-code py-1.5 text-right text-[#475569]">{formula}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <ul className="mt-3 space-y-1.5 border-t border-[#E5E7EB] pt-3">
+                {BRI_CASE.rules.map((rule) => (
+                  <li key={rule} className="flex items-start gap-2 text-[11px] leading-relaxed text-[#475569]">
+                    <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-[#1D4ED8]" />
+                    {rule}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* 05 tools */}
+        <div className="space-y-2">
+          <CaseHeading n="05">Tools &amp; technologies</CaseHeading>
+          <div className="flex flex-wrap gap-1.5">
+            {BRI_CASE.tools.map((t) => (
+              <span
+                key={t}
+                className="font-code rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-2 py-0.5 text-[11px] text-[#475569]"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* 06 status */}
+        <div className="space-y-2 rounded-xl border border-dashed border-[#E5E7EB] bg-[#FAFAFA] p-4">
+          <CaseHeading n="06" tone="muted">Project status &amp; limitations</CaseHeading>
+          <p className="text-xs leading-relaxed text-[#64748B]">{BRI_CASE.status}</p>
+        </div>
       </div>
     </details>
   );

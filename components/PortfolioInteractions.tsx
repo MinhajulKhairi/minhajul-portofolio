@@ -1302,7 +1302,7 @@ export function SkillMatrix({
                   onClick={() => pick(skill, count)}
                   title={
                     count === 0
-                      ? "Used in my BRI internship. Click to see how I worked"
+                      ? "Used in my BRI internship. Click to see the project"
                       : `Used in ${count} project${count === 1 ? "" : "s"}. Click to filter`
                   }
                   className={`font-code inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
